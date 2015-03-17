@@ -241,6 +241,38 @@ TBD
 ### Inspect current state
 TBD
 ### Log requests
-TBD
+For certain debugging scenarios and for very specific tests, it can be useful to keep track of the details of the HTTP requests that were performed. For this purpose, SimpleBrowser offers a number of different patterns.
+
+#### Last Request
+Often, you'll just want to inspect some detail of the very last request made by the browser. The Browser instance exposes the method RequestData() for this goal. It returns a structure of type HttpRequestLog with information about the last request. This type contains the following properties: 
+
+    public class HttpRequestLog : LogItem
+    {
+        public string Text;
+        public string Method;
+        public NameValueCollection PostData;
+        public string PostBody;
+        public NameValueCollection QueryStringData;
+        public WebHeaderCollection RequestHeaders;
+        public WebHeaderCollection ResponseHeaders;
+        public int ResponseCode;
+        public Uri Url;
+    }
+
+#### Log full history
+A common case is to log all of the requests in a test to file when the test fails. To do this, you have to do two things: 
+
+1. Make sure the property RetainLogs is set to `true`
+2. When your test has failed, call `RenderHtmlLogFile()`. This will return a string of HTML containing information about all requests in the history of this Browser instance.
+
+#### The RequestLogged event
+If you have more custom requirements, you can attach an event handler to the RequestLogged event. This will be raised after every request passing you a reference to the Browser instance and an HttpRequestLog. Use this to your very specific liking.
+
+    Browser b = new Browser();
+    b.RequestLogged += (br, l) =>
+    {
+        // act on data in l
+    };
+
 ### Logging errors
 TBD
